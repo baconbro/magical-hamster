@@ -50,6 +50,8 @@ node scripts/release.mjs 0.2.0
 
 It sets the version in `package.json`, `manifest.json` and `versions.json`, and prints the commit and tag to push. The workflow refuses a tag that does not match `manifest.json`. The community directory reads `manifest.json` from the default branch, and rebuilds the release from the tagged source to compare.
 
+**Screenshots.** The README's are in `docs/images`, linked from `raw.githubusercontent.com` so that Obsidian's Community plugins page shows them as well. The directory's own gallery takes 1200 × 800 images uploaded by hand (developer dashboard, **Edit listing**); they are in `docs/images/directory`. Both show a made-up meeting, spoken by macOS voices into a separate Obsidian profile that opens only a demo vault.
+
 ## Layers
 
 ```
