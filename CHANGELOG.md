@@ -4,6 +4,8 @@ What a user or a contributor could notice, newest first, in the form of [Keep a 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
 ### Added
 
 - Screenshots in the README, which Obsidian also shows on the plugin's page in Community plugins: the enhanced notes, the summary, Ask, and a meeting's note.
