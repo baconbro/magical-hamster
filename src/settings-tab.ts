@@ -460,7 +460,7 @@ export class HamsterSettingTab extends PluginSettingTab {
         ),
         this.text(
           'Embedding model',
-          'Finds the passages that match a note line or a question. After changing it, build the knowledge index again.',
+          'Finds the passages that match a note line or a question. After changing it, set Embedding dimensions to its vector size and build the knowledge index again.',
           'embedModel',
           (raw) =>
             raw.trim() === '' ? { error: 'Enter a model name, such as embeddinggemma-2:270m' } : { value: raw.trim() },
@@ -473,7 +473,7 @@ export class HamsterSettingTab extends PluginSettingTab {
         ),
         this.number(
           'Embedding dimensions',
-          'Length of each vector. After changing it, build the knowledge index again.',
+          'Length of each vector: the size the embedding model gives, 768 for the default one. After changing it, build the knowledge index again.',
           'embedDimensions',
           SETTING_RANGES.embedDimensions,
         ),

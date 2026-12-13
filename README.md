@@ -4,7 +4,9 @@ A meeting assistant that lives in Obsidian. You keep typing shorthand in your no
 
 ![Obsidian with a daily note on the left, where five lines of shorthand were typed during a meeting, and the Magical Hamster sidebar on the right, where each line has become a full sentence drawn from what was said](https://raw.githubusercontent.com/baconbro/magical-hamster/HEAD/docs/images/enhanced-notes.png)
 
-Everything runs on your own computer: the writing and retrieval models through [Ollama](https://ollama.com) (**Gemma 4 12B** and **EmbeddingGemma 2** by default), and speech recognition with NVIDIA's **Nemotron 3.5 ASR** model through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), multilingual, French and English in the same sentence.
+Everything runs on your own computer: the writing and retrieval models through [Ollama](https://ollama.com), and speech recognition with NVIDIA's **Nemotron 3.5 ASR** model through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), multilingual, French and English in the same sentence.
+
+**Any model you have in Ollama.** The plugin starts with **Gemma 4 12B**, which writes, and **EmbeddingGemma 2**, which finds the passages that match. These are only the defaults: name any other model in Settings, Magical Hamster, Models, and change it whenever you like, a smaller one for a computer with less memory or a larger one if yours has room for it.
 
 ## What it does
 
@@ -36,14 +38,14 @@ The meeting in these screenshots is made up and was spoken by the voices built i
 
 - **A Mac with Apple silicon** (M1 or later) for speech recognition. The plugin installs on any desktop, but transcription only runs on these Macs.
 - Obsidian 1.13 or later, desktop.
-- [Ollama](https://ollama.com), running. A Mac with 16 GB of memory or more is recommended for the default model.
+- [Ollama](https://ollama.com), running. A Mac with 16 GB of memory or more is recommended for the default model; with less, choose a smaller one.
 - [Node.js](https://nodejs.org) 22 or later (a current LTS: 22 or 24), to run speech recognition. Obsidian cannot run it itself.
 
 ## Install
 
 **1. The plugin.** In Obsidian, Settings, Community plugins, Browse, search for "Magical Hamster", install and enable it.
 
-**2. The models**, in Terminal (about 8 GB and 0.4 GB):
+**2. The models.** The default ones, in Terminal (about 8 GB and 0.4 GB):
 
 ```bash
 ollama pull gemma4:12b
@@ -51,6 +53,8 @@ ollama pull gemma4:12b
 ```bash
 ollama pull embeddinggemma-2:270m
 ```
+
+To use others, pull them instead and name them in Settings, Magical Hamster, Models: a model that writes under **Model**, an embedding model under **Embedding model**. You can switch at any time. A new embedding model also needs its vector size under **Embedding dimensions** (768 for the default one, 384 for `all-minilm`, for instance), then the knowledge index built again.
 
 **3. Speech recognition** (see below), once.
 

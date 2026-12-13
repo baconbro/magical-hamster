@@ -8,6 +8,12 @@ What a user or a contributor could notice, newest first, in the form of [Keep a 
 
 - Screenshots in the README, which Obsidian also shows on the plugin's page in Community plugins: the enhanced notes, the summary, Ask, and a meeting's note.
 
+### Changed
+
+- The plugin's notices are said at the bottom of its sidebar while the sidebar is on screen, instead of in Obsidian's column at the top right, where they covered the sidebar's Record, Stop and End buttons. They take room there rather than cover anything (at most 40% of the sidebar, scrolling beyond), have a button to dismiss them, and those with the usual duration stay while the pointer or the focus is on them. A command that opens the sidebar says its notice there once it is open. With the sidebar closed, collapsed, behind another tab, showing an error, under a dialog, or while you are in another Obsidian window (Settings opens in one), they are Obsidian's notices as before; so is the warning about a settings file that cannot be read at start-up.
+- A notice in the sidebar lasts Obsidian's own four seconds, and one with a time of its own keeps to it: the notice that a second press discards an unsaved meeting is gone when a second press no longer would.
+- The README, the tutorial, the plugin's description and the settings say that Gemma 4 12B and EmbeddingGemma 2 are only the default models: any model in Ollama can be named in the settings and changed at any time, and an embedding model of another size needs its vector size under Embedding dimensions.
+
 ## [0.2.0] - 2026-11-07
 
 ### Fixed

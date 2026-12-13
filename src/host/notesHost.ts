@@ -20,6 +20,8 @@ export interface NotesHostDeps {
   locator: DailyNoteLocator;
   target: TextTarget;
   companions: CompanionStore;
+  /** Says a notice: in the sidebar when it is on screen (src/ui/noticeFeed.ts). Default: Obsidian's notice. */
+  notify?: (message: string, ms?: number) => void;
 }
 
 function closesFence(body: string, fence: { char: string; length: number }): boolean {
@@ -100,6 +102,7 @@ function showsFile(leaf: WorkspaceLeaf, path: string): boolean {
 /** Everything the session needs from the vault, on top of Obsidian. */
 export function createNotesHost(app: App, deps: NotesHostDeps): NotesHost {
   const { locator, target, companions } = deps;
+  const notify = deps.notify ?? showNotice;
   let registry: { path: string; mtime: number; entities: Entity[] } | null = null;
 
   async function entities(): Promise<Entity[]> {
@@ -245,7 +248,7 @@ export function createNotesHost(app: App, deps: NotesHostDeps): NotesHost {
     openNote(path) {
       const file = target.file(path);
       if (!file) {
-        showNotice(`${path} is no longer in the vault.`);
+        notify(`${path} is no longer in the vault.`);
         return;
       }
       open(file).catch((error: unknown) => {
@@ -254,7 +257,7 @@ export function createNotesHost(app: App, deps: NotesHostDeps): NotesHost {
     },
 
     notice(message, ms) {
-      showNotice(message, ms);
+      notify(message, ms);
     },
   };
 }

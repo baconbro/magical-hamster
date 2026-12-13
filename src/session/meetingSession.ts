@@ -1514,7 +1514,8 @@ class MeetingSession implements HamsterSession {
       }
     }
     this.discardAsked = { id, at: now };
-    // On screen for as long as the same request still answers it: Obsidian's own five seconds are shorter.
+    /* On screen for as long as the same request still answers it: Obsidian's own four seconds are
+       shorter. A time of its own: the sidebar does not stretch it while the notice is read. */
     this.notice(
       `This meeting is not saved yet. Create the companion note to keep it, or ${again} again to discard it.`,
       DISCARD_MAX_MS,

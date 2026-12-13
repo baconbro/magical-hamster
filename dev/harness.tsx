@@ -2,6 +2,7 @@ import type { HamsterController, HamsterStore, TabId, UiHost } from '../src/type
 import type { AppProps } from '../src/ui/context.tsx';
 import { watchBottomInset } from '../src/ui/inset.ts';
 import { mountHamster, syncAllThemes } from '../src/ui/mount.tsx';
+import { createNoticeFeed } from '../src/ui/noticeFeed.ts';
 import { createFakeSession } from './fakeSession.ts';
 import { createRealSession } from './realSession.ts';
 
@@ -67,9 +68,19 @@ function createViewer() {
   };
 }
 
+/* The plugin's notices, said at the bottom of the sidebar as in Obsidian. The sidebar is always on
+   screen here, so none falls back to Obsidian's own. */
+const notices = createNoticeFeed({
+  clock: {
+    now: () => Date.now(),
+    setTimeout: (fn, ms) => window.setTimeout(fn, ms),
+    clearTimeout: (handle) => window.clearTimeout(handle as number),
+  },
+});
+notices.attach(() => true);
+
 function toast(message: string): void {
-  const el = document.body.createDiv({ cls: 'harness-toast', text: message });
-  window.setTimeout(() => el.remove(), 6000);
+  notices.show(message);
 }
 
 let store: HamsterStore;
@@ -93,7 +104,7 @@ if (params.get('mode') === 'fake' || params.has('scenario')) {
   };
 }
 
-const props: AppProps = { store, controller, host };
+const props: AppProps = { store, controller, host: { ...host, notices } };
 mountHamster(leaf, props);
 watchBottomInset(leaf);
 

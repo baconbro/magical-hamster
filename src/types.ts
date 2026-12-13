@@ -937,4 +937,6 @@ export interface UiHost {
   callLog?: import('./llm/callLog.ts').CallLog;
   /** The Terminal command that sets speech recognition up for this version of the plugin (`speechSetupCommand`). */
   speechSetupCommand: string;
+  /** The plugin's notices, said at the bottom of the sidebar (src/ui/noticeFeed.ts). Absent: Obsidian's notices only. */
+  notices?: import('./ui/noticeFeed.ts').NoticeFeed;
 }

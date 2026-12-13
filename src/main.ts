@@ -21,6 +21,7 @@ import { HamsterSettingTab, checkSoftMarkerPattern } from './settings-tab.ts';
 import { createNodeTranscriptSource } from './stt/nodeSttSource.ts';
 import type { Clock, HamsterSession, HamsterSettings, LocalSettings, UiHost } from './types.ts';
 import { HamsterView } from './ui/SidebarView.ts';
+import { createNoticeFeed, createNotifier, type NoticeFeed } from './ui/noticeFeed.ts';
 import { renderMiniMarkdown } from './ui/miniMarkdown.ts';
 import { syncAllThemes } from './ui/mount.tsx';
 import { remoteHostWarning } from './util/loopback.ts';
@@ -55,6 +56,10 @@ export default class MagicalHamsterPlugin extends Plugin {
   /** Every exchange with the model while the Debug tab is on; in memory only. */
   private callLog: CallLogWriter | null = null;
   private session: HamsterSession | null = null;
+  /** The notices said in the sidebar; Obsidian's take over once it is disposed. */
+  private notices: NoticeFeed | null = null;
+  /** Says a notice in the sidebar when it is on screen, as an Obsidian notice otherwise (src/ui/noticeFeed.ts). */
+  private notify: (message: string, ms?: number) => void = showNotice;
   private unloaded = false;
   /* `settings` as the session may use it: see `usableSettings`. Kept per settings object and per pattern. */
   private usable: { from: HamsterSettings; settings: HamsterSettings } | null = null;
@@ -93,11 +98,20 @@ export default class MagicalHamsterPlugin extends Plugin {
       now: () => Date.now(),
     });
     const companions = new CompanionStore(app, () => this.settings, target);
+    /* The plugin's notices are said at the bottom of the sidebar when it is on screen: Obsidian's
+       own are drawn at the top right, in front of the sidebar's buttons. With no sidebar to read
+       them they are Obsidian's, as are those of the settings window and the unreadable data.json
+       above, said before there is a sidebar (see src/ui/noticeFeed.ts). */
+    const notices = createNoticeFeed({ clock });
+    this.notices = notices;
+    const notify = createNotifier(notices, showNotice);
+    this.notify = notify;
     const notes = createNotesHost(app, {
       settings: () => this.usableSettings(),
       locator,
       target,
       companions,
+      notify,
     });
     /* The folder the setting stands for: the default when empty, the home
        directory for a leading `~`, a relative folder taken from home. Resolved
@@ -155,7 +169,7 @@ export default class MagicalHamsterPlugin extends Plugin {
        Obsidian's: that one hands its output to every plugin's post-processor
        (Dataview runs a `dataviewjs` block) and fetches images and raw tags as
        it draws them. See src/ui/miniMarkdown.ts. */
-    const host: UiHost = { renderMarkdown: renderMiniMarkdown, callLog, speechSetupCommand: setupCommand };
+    const host: UiHost = { renderMarkdown: renderMiniMarkdown, callLog, speechSetupCommand: setupCommand, notices };
     this.registerView(
       VIEW_TYPE,
       (leaf: WorkspaceLeaf) =>
@@ -234,15 +248,17 @@ export default class MagicalHamsterPlugin extends Plugin {
       pushFromEditor();
     };
 
-    const activate = (): void => this.openSidebar();
-    /* A command used with no meeting selected says so and shows where to pick one. */
+    const activate = (): void => {
+      void this.openSidebar();
+    };
+    /* A command used with no meeting selected says so and shows where to pick one: in the
+       sidebar, once it is open, rather than in a notice drawn over it while it opens. */
     const withMeeting = (run: () => void) => (): void => {
       if (session.store.getState().meeting) {
         run();
         return;
       }
-      notes.notice('Pick a meeting in the sidebar first.');
-      activate();
+      void this.openSidebar().then(() => notes.notice('Pick a meeting in the sidebar first.'));
     };
 
     this.addRibbonIcon('audio-lines', 'Open Magical Hamster', activate);
@@ -278,7 +294,7 @@ export default class MagicalHamsterPlugin extends Plugin {
       callback: () => {
         const on = !this.local.debugTab;
         this.setLocal({ debugTab: on });
-        showNotice(on ? 'Debug tab shown: exchanges with the model are kept in memory.' : 'Debug tab hidden; its log is cleared.');
+        notify(on ? 'Debug tab shown: exchanges with the model are kept in memory.' : 'Debug tab hidden; its log is cleared.');
       },
     });
     this.addCommand({
@@ -293,9 +309,9 @@ export default class MagicalHamsterPlugin extends Plugin {
     this.addCommand({
       id: 'new-meeting',
       name: 'New meeting',
+      // The sidebar first: what the new meeting has to say (a recording to stop first) is said there.
       callback: () => {
-        session.controller.newMeeting();
-        activate();
+        void this.openSidebar().then(() => session.controller.newMeeting());
       },
     });
     this.addCommand({
@@ -442,6 +458,9 @@ export default class MagicalHamsterPlugin extends Plugin {
     // Not awaited by Obsidian: the session stops the speech worker and flushes what it can.
     void this.session?.dispose();
     this.session = null;
+    // What the session says while it shuts down is Obsidian's notice: the sidebar is going.
+    this.notices?.dispose();
+    this.notices = null;
   }
 
   /**
@@ -481,18 +500,18 @@ export default class MagicalHamsterPlugin extends Plugin {
 
   /** The first time the user turns the plugin on, show them where it lives. */
   onUserEnable(): void {
-    this.openSidebar();
+    void this.openSidebar();
   }
 
   /* Only ever called from a user action: before the layout is ready
      `ensureSideLeaf` can throw. */
-  private openSidebar(): void {
-    const open = async (): Promise<void> => {
+  /** Opens and shows the sidebar. Resolves once it is there, or once it could not be: never rejects. */
+  private async openSidebar(): Promise<void> {
+    try {
       await this.app.workspace.ensureSideLeaf(VIEW_TYPE, 'right', { reveal: true });
-    };
-    open().catch((error: unknown) => {
+    } catch (error) {
       console.error('Magical Hamster: could not open the sidebar', error);
-    });
+    }
   }
 
   /** data.json changed on disk: another device synced its settings. */
@@ -554,7 +573,7 @@ export default class MagicalHamsterPlugin extends Plugin {
       (this.app.loadLocalStorage(CHECKED_PATTERN_KEY) !== source && checkSoftMarkerPattern(source) !== null);
     this.checkedPattern = { source, refused };
     if (refused) {
-      showNotice(
+      this.notify(
         'The pattern for meeting lines without a heading is empty, invalid or too slow, and is not used. Change it in the settings.',
         PATTERN_NOTICE_MS,
       );
@@ -569,13 +588,13 @@ export default class MagicalHamsterPlugin extends Plugin {
     const warning = remoteHostWarning(this.settings.ollamaUrl);
     if (warning === null) return;
     if (why === 'synced') {
-      showNotice(
+      this.notify(
         `The Ollama address changed with the settings synced from another device. ${warning} Change the address in the settings if that is not what you want.`,
         0,
       );
       return;
     }
-    showNotice(`${warning} The Ollama address is in the settings.`, REMOTE_OLLAMA_NOTICE_MS);
+    this.notify(`${warning} The Ollama address is in the settings.`, REMOTE_OLLAMA_NOTICE_MS);
   }
 
   private setLocal(patch: Partial<LocalSettings>): void {

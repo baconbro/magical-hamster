@@ -3,6 +3,7 @@ import type { TabId } from '../types.ts';
 import { Banner } from './components/Banner.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { Header } from './components/Header.tsx';
+import { Notices } from './components/Notices.tsx';
 import { TabBar } from './components/TabBar.tsx';
 import { panelDomId, TABS, tabDomId } from './components/tabList.ts';
 import { useController, useDebugOn, useHamster } from './context.tsx';
@@ -25,9 +26,10 @@ const PANELS: Record<TabId, () => JSX.Element> = {
 };
 
 /**
- * The sidebar: a fixed header, an optional banner, the tabs, and one body that
- * scrolls. `@container` lets the pieces adapt to the leaf's width (280 to
- * 460 px), which the window's width says nothing about.
+ * The sidebar: a fixed header, an optional banner, the tabs, one body that
+ * scrolls, and the plugin's notices under it. `@container` lets the pieces
+ * adapt to the leaf's width (280 to 460 px), which the window's width says
+ * nothing about.
  */
 export function App() {
   const controller = useController();
@@ -73,6 +75,8 @@ export function App() {
           <Panel />
         </ErrorBoundary>
       </div>
+      {/* Under the tab, not over the header: Obsidian's own notices cover its buttons there. */}
+      <Notices />
     </div>
   );
 }

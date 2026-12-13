@@ -38,7 +38,7 @@ You also need the speech runtime installed once for the transcription engine.
 
 ## 3. Install and configure it
 
-### Step 1: pull the required local models
+### Step 1: pull the local models (the default ones)
 
 Run:
 
@@ -47,7 +47,7 @@ ollama pull gemma4:12b
 ollama pull embeddinggemma-2:270m
 ```
 
-These are the local AI models used for writing and retrieval.
+These are the local AI models used for writing and retrieval, by default. Any other model in Ollama works too: name it in Settings, Magical Hamster, Models, at any time. An embedding model of another size also needs its vector size under Embedding dimensions (768 for the default one), then the knowledge index built again.
 
 ### Step 2: install the plugin
 
