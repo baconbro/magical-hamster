@@ -2,6 +2,8 @@
 
 A meeting assistant that lives in Obsidian. You keep typing shorthand in your notes; the plugin listens, transcribes on your Mac, and turns each line into a clean bullet using what was said. After the meeting it writes a summary. During it, you can ask questions answered from the transcript and from your own notes.
 
+![Obsidian with a daily note on the left, where five lines of shorthand were typed during a meeting, and the Magical Hamster sidebar on the right, where each line has become a full sentence drawn from what was said](https://raw.githubusercontent.com/baconbro/magical-hamster/HEAD/docs/images/enhanced-notes.png)
+
 Everything runs on your own computer: the writing and retrieval models through [Ollama](https://ollama.com) (**Gemma 4 12B** and **EmbeddingGemma 2** by default), and speech recognition with NVIDIA's **Nemotron 3.5 ASR** model through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), multilingual, French and English in the same sentence.
 
 ## What it does
@@ -13,6 +15,22 @@ Everything runs on your own computer: the writing and retrieval models through [
 - **One companion note per meeting**, holding the enhanced notes, the summary, kept answers and the transcript.
 - **Stats**: tokens processed on your computer, per week.
 - **Debug** (off by default): each exchange with the model, as plain text, kept in memory only.
+
+## Screenshots
+
+**The summary**, written when you stop recording: an executive summary, a recap or the action items.
+
+![The Summary tab of the sidebar: an overview of the meeting, its action items with owners and dates, and the details by topic](https://raw.githubusercontent.com/baconbro/magical-hamster/HEAD/docs/images/summary.png)
+
+**Ask**, answered from the meeting and from your notes, with its sources. Below, the questions heard in the meeting, one click away.
+
+![The Ask tab: a question about the launch date, answered from a project note's decision log and from the transcript, with both sources listed, and four questions heard in the meeting offered underneath](https://raw.githubusercontent.com/baconbro/magical-hamster/HEAD/docs/images/ask.png)
+
+**The meeting's note**, once you create it: the enhanced notes, the summary, the answers you kept and the transcript. The live transcript is in the sidebar.
+
+![A meeting note open in Obsidian, with its enhanced notes and summary, next to the Transcript tab of the sidebar, where each line has its time](https://raw.githubusercontent.com/baconbro/magical-hamster/HEAD/docs/images/meeting-note.png)
+
+The meeting in these screenshots is made up and was spoken by the voices built into macOS. Everything else is what the plugin produced with its default models.
 
 ## Requirements
 
